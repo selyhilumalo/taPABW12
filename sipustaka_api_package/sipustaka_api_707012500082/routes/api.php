@@ -17,6 +17,7 @@ Route::get('books/{book}/cover', [BookController::class, 'cover']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('logout', [AuthController::class, 'logout']);
     Route::get('user', [AuthController::class, 'me']);
+    Route::get('auth/me', [AuthController::class, 'me']);
 
     // Buku: tambah, ubah, hapus
     Route::post('books', [BookController::class, 'store']);

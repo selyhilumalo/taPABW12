@@ -11,15 +11,24 @@ use Illuminate\Http\Request;
 
 class LoanController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $loans = Loan::with(['book:id,judul', 'user:id,name'])->latest()->get();
+        $loans = Loan::with(['book:id,judul', 'user:id,name'])
+            ->where('user_id', $request->user()->id)
+            ->latest()
+            ->get();
 
         return response()->json(['data' => $loans]);
     }
 
-    public function show(Loan $loan): JsonResponse
+    public function show(Request $request, Loan $loan): JsonResponse
     {
+        if ($loan->user_id !== $request->user()->id) {
+            return response()->json([
+                'message' => 'Anda hanya boleh melihat peminjaman milik sendiri.',
+            ], 403);
+        }
+
         return response()->json(['data' => $loan->load(['book:id,judul', 'user:id,name'])]);
     }
 
